@@ -278,11 +278,7 @@ export const handler = async event => {
 			// the largest image the gallery ever shows, and a hero visibly softer than
 			// the photographs under it is the first thing a photographer would notice
 			// after turning the quality up.
-			const cover = await base
-				.clone()
-				.resize({ width: WEB_WIDTH, fit: "inside", withoutEnlargement: true })
-				.webp({ quality: quality.web, effort: 4 })
-				.toBuffer();
+			const cover = await base.clone().resize({ width: WEB_WIDTH, fit: "inside", withoutEnlargement: true }).webp({ quality: quality.web, effort: 4 }).toBuffer();
 
 			await putDerivative(`media/g/${gid}/v/c/${pid}_${rev}.webp`, cover, "image/webp");
 
@@ -296,11 +292,7 @@ export const handler = async event => {
 		// complaining about — and JPEG because the crawlers that draw those cards are
 		// the last software on earth that cannot be relied on to read WebP.
 		if (variant === "share") {
-			const preview = await base
-				.clone()
-				.resize({ width: SHARE_WIDTH, fit: "inside", withoutEnlargement: true })
-				.jpeg({ quality: 82, mozjpeg: true })
-				.toBuffer();
+			const preview = await base.clone().resize({ width: SHARE_WIDTH, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 
 			await putDerivative(`media/g/${gid}/v/s/${pid}_${rev}.jpg`, preview, "image/jpeg");
 
@@ -314,7 +306,8 @@ export const handler = async event => {
 
 		async function derivePreview(targetWidth, quality) {
 			const fitted = fittedSize(width, height, targetWidth);
-			let pipeline = base.clone().resize({ width: targetWidth, fit: "inside", withoutEnlargement: true });
+			// Exact size, not "inside": libvips can land a pixel off fittedSize, and the overlay must not exceed the frame.
+			let pipeline = base.clone().resize({ width: fitted.width, height: fitted.height, fit: "fill" });
 
 			if (markPreviews) {
 				const overlay = await watermarkOverlay(fitted.width, fitted.height);
@@ -335,7 +328,7 @@ export const handler = async event => {
 		// deriving a second-generation copy of it would only lose detail and store
 		// another ~26% of the bucket to do it.
 		async function deriveMarkedHd(fitted) {
-			let pipeline = base.clone().resize({ width: Math.min(width, HD_MAX_EDGE), fit: "inside", withoutEnlargement: true });
+			let pipeline = base.clone().resize({ width: fitted.width, height: fitted.height, fit: "fill" });
 			const overlay = await watermarkOverlay(fitted.width, fitted.height);
 
 			if (overlay) {
