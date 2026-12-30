@@ -80,7 +80,6 @@ export function PortfolioPage() {
 				description='Découvrez le portfolio d’Ankaa Studio: chiens, humains et chiens, chiots et événements en Marne et à Reims.'
 				path='/portfolio'
 				structuredData={portfolioStructuredData}
-				noIndex
 			/>
 
 			<section className='page-hero'>

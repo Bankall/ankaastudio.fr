@@ -19,7 +19,6 @@ export function ReportageVideoPage() {
 				description='Les formules vidéo Ankaa Studio à Reims : film souvenir de 30 secondes en complément d’une séance photo, ou reportage vidéo dédié à votre duo.'
 				path='/tarifs/reportage-video'
 				structuredData={structuredData}
-				noIndex
 			/>
 
 			<section className='page-hero'>

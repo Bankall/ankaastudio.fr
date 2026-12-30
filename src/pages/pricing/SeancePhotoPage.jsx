@@ -19,7 +19,6 @@ export function SeancePhotoPage() {
 				description='Les formules de séance photo Ankaa Studio à Reims : packs 5, 10 ou 20 photos retouchées et séance canniversaire au parc We Can Dog It.'
 				path='/tarifs/seance-photo'
 				structuredData={structuredData}
-				noIndex
 			/>
 
 			<section className='page-hero'>

@@ -19,7 +19,6 @@ export function PricingPage() {
 				description='Découvrez les tarifs Ankaa Studio: séance chien, humain + chien, chiot, anniversaire canin, reportage événementiel et communication visuelle professionnelle.'
 				path='/tarifs'
 				structuredData={pricingStructuredData}
-				noIndex
 			/>
 
 			<section className='page-hero'>

@@ -21,7 +21,6 @@ export function CreationGraphiquePage() {
 				description='Les prestations de création graphique Ankaa Studio : identité visuelle et communication pour les professionnels du monde canin à Reims et dans la Marne.'
 				path='/tarifs/creation-graphique'
 				structuredData={structuredData}
-				noIndex
 			/>
 
 			<section className='page-hero'>

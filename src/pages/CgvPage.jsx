@@ -9,7 +9,6 @@ export function CgvPage() {
 				title='Conditions générales de vente | Ankaa Studio'
 				description='Conditions générales de vente d’Ankaa Studio, photographe canin à Reims : réservation, tarifs, paiement, annulation, livraison et droits d’auteur.'
 				path='/conditions-generales-vente'
-				noIndex
 			/>
 
 			<section className='page-hero'>

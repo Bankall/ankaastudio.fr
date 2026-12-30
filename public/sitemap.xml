@@ -3,16 +3,23 @@
   <url>
     <loc>https://ankaastudio.fr/</loc>
   </url>
-  <!-- Pages en préparation, réactiver les entrées quand le contenu est publié.
+  <url>
+    <loc>https://ankaastudio.fr/a-propos</loc>
+  </url>
   <url>
     <loc>https://ankaastudio.fr/portfolio</loc>
   </url>
   <url>
     <loc>https://ankaastudio.fr/tarifs</loc>
   </url>
-  -->
   <url>
-    <loc>https://ankaastudio.fr/a-propos</loc>
+    <loc>https://ankaastudio.fr/tarifs/seance-photo</loc>
+  </url>
+  <url>
+    <loc>https://ankaastudio.fr/tarifs/reportage-video</loc>
+  </url>
+  <url>
+    <loc>https://ankaastudio.fr/tarifs/creation-graphique</loc>
   </url>
   <url>
     <loc>https://ankaastudio.fr/contact</loc>
