@@ -1,6 +1,10 @@
 # Ankaa Studio
 
-Site vitrine React JavaScript pour Ankaa Studio, photographe canine basée dans la Marne. Le projet est construit avec Vite et pensé pour un hébergement statique sur Amazon S3, avec une option CloudFront.
+Site vitrine React JavaScript pour Ankaa Studio, photographe canine basée dans la Marne,
+et système de galeries clients privées (espace admin, partage par e-mail,
+téléchargements, archives). Le site est construit avec Vite et servi depuis S3
+derrière CloudFront ; les galeries reposent sur des Lambdas, sans serveur. Toute
+l’infrastructure est décrite dans [`infra/README.md`](infra/README.md).
 
 ## Lancer le projet
 
@@ -21,6 +25,13 @@ paramètre `DevUploadOrigin` de la stack l’autorise par défaut sur
 `http://localhost:5173` ; sur un autre port, poser `DEV_UPLOAD_ORIGIN` dans
 `infra/.env.deploy` et redéployer (`infra/deploy.sh`).
 
+## Vérifications
+
+```bash
+npm test       # node:test — lambda/**/*.test.mjs et src/**/*.test.js
+npm run lint   # ESLint
+```
+
 ## Production
 
 ```bash
@@ -32,24 +43,43 @@ Le build de production est généré dans `dist/`.
 
 ## Structure
 
-- `src/components/` contient les blocs réutilisables.
-- `src/pages/` contient les pages routées.
-- `src/data/` contient les contenus éditables.
-- `public/` contient les fichiers statiques SEO et la fallback page pour le routing côté client.
+- `src/pages/` — pages du site vitrine (dont `pages/pricing/` pour le détail des tarifs).
+- `src/components/` — blocs réutilisables.
+- `src/data/` — contenus éditables (`siteData.js`).
+- `src/gallery/` — galeries clients (`/gallery/:slug/:setSlug?`) et archives (`/archive/:token`).
+- `src/admin/` — espace admin (`/admin/*`) : galeries, envois, sets, partage.
+- `src/utils/` — client de l’API des galeries, reCAPTCHA, modèles d’e-mails de partage.
+- `public/` — fichiers statiques, SEO et page de secours `404.html`.
+- `lambda/` — sources des Lambdas : `gallery-api`, `gallery-processor`,
+  `gallery-zipper`, `instagram-feed` (déployées par la pile) et `contact-mailer`
+  (déployée à part, voir `lambda/contact-mailer/README.md`).
+- `infra/` — pile CloudFormation et scripts de déploiement. `infra/build.sh`
+  regroupe les Lambdas dans `build/` (ignoré par git).
+- `media/` — fichiers sources servis depuis le bucket média (la vidéo d’accueil),
+  ignorés par git ; publiés avec `infra/upload-video.sh`.
 
-## Routing sur S3
+## Routing
 
-Le site utilise React Router avec une route de secours statique. Pour que les liens profonds fonctionnent sur Amazon S3, configurez le bucket en site statique avec `index.html` comme document d’index et d’erreur, ou placez le site derrière CloudFront avec une règle d’erreur vers `index.html`.
+Le site utilise React Router. En production, une CloudFront Function réécrit
+les routes côté client (chemins sans extension) vers `/index.html` ; `/api/*` et
+`/gallery/*` partent vers la Lambda `gallery-api`, qui sert les pages de galerie
+avec leurs balises d’aperçu de lien.
 
-Le fichier `public/404.html` redirige aussi les routes inconnues vers l’application avec la route d’origine conservée dans l’URL.
+Le fichier `public/404.html` redirige aussi les routes inconnues vers l’application
+avec la route d’origine conservée dans l’URL.
 
 ## SEO
 
-Les pages incluent des titres, descriptions, balises canoniques, données structurées et une sitemap. Les pages futures `À propos` et `Blog` sont déjà présentes dans l’architecture et marquées `noindex` tant qu’elles restent en attente de contenu final.
+Les pages incluent des titres, descriptions, balises canoniques, données
+structurées et une sitemap (`public/sitemap.xml`). Les galeries, archives, l’admin
+et la page 404 sont marquées `noindex`. `BlogPage` existe mais n’est pas encore
+routée.
 
 ## Déploiement
 
-Un workflow GitHub Actions est fourni dans `.github/workflows/deploy.yml`. Il attend les secrets suivants:
+Le workflow `.github/workflows/deploy.yml` tourne à chaque push sur `master` (ou
+à la main). Il lint, build et publie `dist/` sur le bucket du site, puis invalide
+les documents d’entrée sur CloudFront. Il attend les secrets suivants :
 
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
@@ -58,23 +88,11 @@ Un workflow GitHub Actions est fourni dans `.github/workflows/deploy.yml`. Il at
 
 La région n’est pas un secret: elle est déclarée dans `AWS_REGION` au niveau du
 workflow. La pile CloudFormation n’est pas déployée par CI — utilisez
-`./infra/deploy.sh` depuis un poste de travail.
+`./infra/deploy.sh` depuis un poste de travail (premier déploiement et
+opérations courantes : voir `infra/README.md`).
 
 ## Logo
 
-L’architecture comporte un emplacement de branding réutilisable. Si vous souhaitez brancher le logo officiel, remplacez le composant `BrandLogo` ou injectez votre fichier d’asset dans la couche de marque.# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Le logo est rendu par le composant `BrandLogo` (`src/components/BrandLogo.jsx`),
+à partir de `public/favicon-dark.png`. Pour le changer, remplacer ce fichier ou
+le composant.
